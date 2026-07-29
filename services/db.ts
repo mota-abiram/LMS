@@ -3,6 +3,29 @@ import { signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopu
 import { doc, getDoc, setDoc, updateDoc, arrayUnion, onSnapshot } from 'firebase/firestore';
 import { User, CourseModule } from '../types';
 
+export const notifyAdminsOfModuleCompletion = async (
+    learner: Pick<User, 'name' | 'email'>,
+    courseTitle: string,
+    moduleTitle: string,
+    quizScore: number
+) => {
+    try {
+        await fetch('/api/notify-completion', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                learnerName: learner.name,
+                learnerEmail: learner.email,
+                courseTitle,
+                moduleTitle,
+                quizScore,
+            }),
+        });
+    } catch (error) {
+        console.error("Failed to send admin notification email", error);
+    }
+};
+
 
 // Auth Services
 export const loginWithEmail = async (email: string, pass: string, rememberMe: boolean = false) => {

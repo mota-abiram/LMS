@@ -22,6 +22,8 @@ export const QuizPage: React.FC<QuizPageProps> = ({ user, onLogout }) => {
     const [timeLeft, setTimeLeft] = useState(0); // in seconds
 
     const [moduleDuration, setModuleDuration] = useState<string | null>(null);
+    const [moduleTitle, setModuleTitle] = useState<string | null>(null);
+    const [courseTitle, setCourseTitle] = useState<string | null>(null);
 
     // Fetch Quiz and Course
     useEffect(() => {
@@ -43,9 +45,10 @@ export const QuizPage: React.FC<QuizPageProps> = ({ user, onLogout }) => {
 
                             if (module) {
                                 setModuleDuration(module.duration);
+                                setModuleTitle(module.title);
                             }
 
-
+                            setCourseTitle(courseData.title);
                         }
                     }
                     setLoading(false);
@@ -165,12 +168,18 @@ export const QuizPage: React.FC<QuizPageProps> = ({ user, onLogout }) => {
         if (user.id && courseId) {
             try {
                 // Save detailed quiz result
-                const { saveQuizResult, updateModuleProgress } = await import('../services/db');
+                const { saveQuizResult, updateModuleProgress, notifyAdminsOfModuleCompletion } = await import('../services/db');
                 await saveQuizResult(user.id, courseId, quiz.id, finalScore, passed);
 
-                // If passed, mark module as complete
+                // If passed, mark module as complete and notify admins
                 if (passed) {
                     await updateModuleProgress(user.id, courseId, quiz.moduleId);
+                    await notifyAdminsOfModuleCompletion(
+                        user,
+                        courseTitle || 'Unknown Course',
+                        moduleTitle || 'Unknown Module',
+                        finalScore
+                    );
                 }
             } catch (error) {
                 console.error("Failed to save quiz progress", error);

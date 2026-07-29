@@ -35,7 +35,7 @@ service cloud.firestore {
     match /quizzes/{quizId} {
       // Authenticated users can read quizzes
       allow read: if request.auth != null;
-      
+
       // Only Admins can create/update/delete quizzes
       allow write: if request.auth != null && isAdmin();
     }
