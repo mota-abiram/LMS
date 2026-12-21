@@ -6,7 +6,7 @@ import { User, Course, Quiz } from '../types';
 // Demo account credentials
 export const DEMO_ACCOUNT = {
   email: 'demo@digitalmojo.in',
-  password: 'DemoAccount123!',
+  password: import.meta.env.VITE_DEMO_PASSWORD,
   name: 'Alex Johnson',
   role: 'Account Manager',
   department: 'Sales',
