@@ -12,7 +12,14 @@ service cloud.firestore {
     // User Profiles
     match /users/{userId} {
       // Users can read/write their own data
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && request.auth.uid == userId;
+      // Users edit their own profile but can never set or change their role.
+      allow create: if request.auth != null && request.auth.uid == userId
+        && !(request.resource.data.get('role', '') in ['admin', 'Admin']);
+      allow update: if request.auth != null && request.auth.uid == userId
+        && (request.resource.data.get('role', '') == resource.data.get('role', '')
+          // "role" is also a job title, so other values stay editable.
+          || !(request.resource.data.get('role', '') in ['admin', 'Admin']));
       
       // Admins can read all users (for Analytics)
       allow read: if request.auth != null && isAdmin();
